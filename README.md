@@ -52,7 +52,29 @@
 
 ## Портфолио
 
-Ниже представлены концептуальные проекты, на которых отрабатываются дизайн, вёрстка и интерактив. У каждого есть рабочая демонстрационная версия и открытый исходный код. Превью ведут на живые сайты.
+### Флагманские Fullstack-платформы, E-Commerce и коммерческие системы
+
+Полноценные многопользовательские веб-приложения и коммерческие сайты с серверной частью, реляционными базами данных, платёжными и OAuth-интеграциями, собственными CMS и автоматизированным тестированием. Исходный код этих проектов закрыт (production / коммерческая разработка) — интерактивный разбор архитектуры и экранов доступен на [сайте студии](https://setchatkaglaza.github.io/setchatkaglaza/#work), живое демо и показ репозитория проводятся по запросу в [Telegram](https://t.me/setchatka_glaza).
+
+<table>
+<tr>
+<td align="center" width="25%"><a href="https://setchatkaglaza.github.io/setchatkaglaza/#work"><img src="assets/portfolio/val-league.jpg" width="200" alt="VAL League"></a><br><b>VAL League</b><br><sub>Киберспортивная платформа CS2</sub><br><code>Node.js · PG (47 табл.) · ЮKassa</code></td>
+<td align="center" width="25%"><a href="https://setchatkaglaza.github.io/setchatkaglaza/#work"><img src="assets/portfolio/knigomany.jpg" width="200" alt="Книгоманы"></a><br><b>Книгоманы</b><br><sub>Читательский сервис и клубы</sub><br><code>Express 5 · Sequelize · 324 теста</code></td>
+<td align="center" width="25%"><a href="https://setchatkaglaza.github.io/setchatkaglaza/#work"><img src="assets/portfolio/misprint-store.jpg" width="200" alt="MISPRINT Store"></a><br><b>MISPRINT® Store</b><br><sub>Интернет-магазин одежды</sub><br><code>Next.js 15 · React 19 · TS</code></td>
+<td align="center" width="25%"><a href="https://setchatkaglaza.github.io/setchatkaglaza/#work"><img src="assets/portfolio/autoteamvologda.jpg" width="200" alt="AutoTeamVologda"></a><br><b>AutoTeamVologda</b><br><sub>Кузовное ателье + своя CMS</sub><br><code>Express 5 · Sharp WebP · 152-ФЗ</code></td>
+</tr>
+</table>
+
+| Проект | Сфера | Архитектура и функциональность | Стек и качество |
+|---|---|---|---|
+| **VAL · Vologda Amateur League** | Киберспортивная лига CS2 (Вологда) | Регистрация команд 5×5 / 2×2 и соло-миксов, привязка Steam OAuth, приём взносов и автосверка ЮKassa, сетки Single / Double Elimination, рейтинг, тикеты, админ-панель и Telegram-бот | Node.js 20, Express, PostgreSQL 16 (47 таблиц), Passport-Steam, Zod, Vite SPA (115+ модулей), GSAP, Docker, **2 470+ автотестов** |
+| **Книгоманы v2.0** | Социальная платформа для читателей | Каталог на 345 книг и 20 подборок, личные полки, статистика и цели чтения, генерация PNG-карточки года (Sharp), книжные клубы по главам, личные сообщения, импорт/экспорт CSV, 4 роли RBAC | Node.js 22, Express 5, PostgreSQL + Sequelize ORM (23 модели), PGlite WASM, EJS, Helmet CSP Nonce + CSRF, **324 теста (92% coverage)** |
+| **MISPRINT® Store** | Интернет-магазин бренда одежды | 26 статических и динамических маршрутов, фильтрация и сортировка по 8 категориям, выбор цвета и размера, зум-галерея, корзина, чекаут с валидацией и 3 мгновенные темы оформления | Next.js 15 (App Router), React 19, TypeScript 5, Framer Motion 12, GSAP, **9 e2e-сьютов Playwright** |
+| **AutoTeamVologda (ATV)** | Автосервис кузовного ремонта (Вологда) | Коммерческий многостраничник с собственной CMS владельца (`/vhod`), загрузкой фото с телефона (автоповорот EXIF и WebP-сжатие Sharp), 30 автобэкапами с откатом и защитой бизнеса по 152-ФЗ без сбора ПДн | Node.js, Express 5, EJS SSR, SCSS, Vite 8 (~7 КБ JS), Multer + Sharp, Schema.org `AutoBodyShop`, Docker |
+
+### Открытые концепт-проекты и промо-сайты (Live Demo)
+
+Ниже представлены открытые концептуальные проекты и лендинги с рабочими демонстрационными версиями и публичным исходным кодом. Превью ведут на живые сайты.
 
 <table>
 <tr><td align="center" width="25%"><a href="https://setchatkaglaza.github.io/pulse-athletic/"><img src="assets/portfolio/pulse-athletic.jpg" width="200" alt="Pulse Athletic"></a><br><b>Pulse Athletic</b><br><sub>Фитнес-клуб</sub><br><a href="https://setchatkaglaza.github.io/pulse-athletic/">сайт</a> · <a href="https://github.com/SetchatkaGlaza/pulse-athletic">код</a></td><td align="center" width="25%"><a href="https://setchatkaglaza.github.io/mokka-house/"><img src="assets/portfolio/mokka-house.jpg" width="200" alt="MOKKA HOUSE"></a><br><b>MOKKA HOUSE</b><br><sub>Кофейня</sub><br><a href="https://setchatkaglaza.github.io/mokka-house/">сайт</a> · <a href="https://github.com/SetchatkaGlaza/mokka-house">код</a></td><td align="center" width="25%"><a href="https://setchatkaglaza.github.io/elan-skin/"><img src="assets/portfolio/elan-skin.jpg" width="200" alt="ÉLAN Skin"></a><br><b>ÉLAN Skin</b><br><sub>Бренд косметики</sub><br><a href="https://setchatkaglaza.github.io/elan-skin/">сайт</a> · <a href="https://github.com/SetchatkaGlaza/elan-skin">код</a></td><td align="center" width="25%"><a href="https://setchatkaglaza.github.io/Forma-Build/"><img src="assets/portfolio/Forma-Build.jpg" width="200" alt="FORMA BUILD"></a><br><b>FORMA BUILD</b><br><sub>Строительная компания</sub><br><a href="https://setchatkaglaza.github.io/Forma-Build/">сайт</a> · <a href="https://github.com/SetchatkaGlaza/Forma-Build">код</a></td></tr>
@@ -80,10 +102,10 @@
 
 | Область | Инструменты |
 |---|---|
-| **Клиентская часть** | <img src="https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white" alt="HTML5"> <img src="https://img.shields.io/badge/CSS3-1572b6?style=flat-square&logo=css3&logoColor=white" alt="CSS3"> <img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript"> <img src="https://img.shields.io/badge/Vite-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite"> |
-| **Серверная часть и данные** | <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"> <img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" alt="Express"> <img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"> <img src="https://img.shields.io/badge/PHP-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP"> |
+| **Клиентская часть и UI** | <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"> <img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript"> <img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19"> <img src="https://img.shields.io/badge/Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15"> <img src="https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white" alt="HTML5"> <img src="https://img.shields.io/badge/SCSS_/_CSS3-1572b6?style=flat-square&logo=css3&logoColor=white" alt="CSS3"> <img src="https://img.shields.io/badge/Vite-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite"> <img src="https://img.shields.io/badge/GSAP-88CE02?style=flat-square&logo=greensock&logoColor=black" alt="GSAP"> |
+| **Серверная часть и базы данных** | <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"> <img src="https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white" alt="Express 5"> <img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"> <img src="https://img.shields.io/badge/Sequelize-52B0E7?style=flat-square&logo=sequelize&logoColor=white" alt="Sequelize"> <img src="https://img.shields.io/badge/PHP-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP"> |
 | **Другие языки** | <img src="https://img.shields.io/badge/C%23-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt="C%23"> <img src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python"> |
-| **Инструменты и публикация** | <img src="https://img.shields.io/badge/Git-f05032?style=flat-square&logo=git&logoColor=white" alt="Git"> <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"> <img src="https://img.shields.io/badge/GitHub_Pages-222222?style=flat-square&logo=github&logoColor=white" alt="GitHub_Pages"> |
+| **Тестирование, DevOps и публикация** | <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright"> <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"> <img src="https://img.shields.io/badge/Git-f05032?style=flat-square&logo=git&logoColor=white" alt="Git"> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions"> |
 
 Там, где фреймворк не даёт преимуществ, я использую чистые HTML, CSS и JavaScript без лишних зависимостей. Это ускоряет загрузку, упрощает сопровождение и снижает стоимость владения сайтом.
 
@@ -124,14 +146,14 @@
 | **Telegram** | [@setchatka_glaza](https://t.me/setchatka_glaza) |
 | **ВКонтакте** | [vk.ru/setchatka_glaza](https://vk.ru/setchatka_glaza) |
 | **Электронная почта** | [Korepin.eil@yandex.ru](mailto:Korepin.eil@yandex.ru) |
-| **Сайт студии** | [setchatkaglaza.github.io](https://setchatkaglaza.github.io/) |
+| **Сайт студии** | [setchatkaglaza.github.io/setchatkaglaza](https://setchatkaglaza.github.io/setchatkaglaza/) |
 | **GitHub** | [github.com/SetchatkaGlaza](https://github.com/SetchatkaGlaza) |
 
 <div align="center">
 
 <br>
 
-<a href="https://setchatkaglaza.github.io/"><img src="assets/logo.png" width="280" alt="SetchatkaGlaza Web Studio"></a>
+<a href="https://setchatkaglaza.github.io/setchatkaglaza/"><img src="assets/logo.png" width="280" alt="SetchatkaGlaza Web Studio"></a>
 
 <sub>© 2026 SetchatkaGlaza Web Studio. Валерий Корепин.</sub>
 
