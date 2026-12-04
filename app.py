@@ -9,11 +9,14 @@
   PORT          — порт (по умолчанию 80)
   DATA_DIR      — папка для копии заявок (по умолчанию /data, если доступна)
   DEMO=1        — режим проверки без бота: заявки только печатаются в лог
+  SITE_URL      — адрес сайта для ссылок на заявки (по умолчанию https://setchatkaglaza.site)
 
 Что умеет бот:
-  • заявки с сайта приходят Валерию с кнопкой «Написать в Telegram»;
-  • клиент может написать боту напрямую: сообщение пересылается Валерию;
-  • Валерий отвечает на пересланное сообщение (свайп → «Ответить»), и бот передаёт ответ клиенту;
+  • о заявке с сайта бот присылает только уведомление БЕЗ персональных данных
+    и кнопку «Открыть заявку»: сама заявка хранится на сервере в России и
+    открывается на сайте по секретной ссылке (/l/<код>);
+  • клиенту, который пишет боту, бот отвечает кнопками «Оставить заявку на сайте»
+    и «Написать Валерию» (пересылка сообщений выключена, см. BOT_RELAY);
   • /id — показывает номер чата (нужен для TG_CHAT_ID).
 """
 import gzip
@@ -22,6 +25,7 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import sys
 import threading
 import time
@@ -35,6 +39,10 @@ TOKEN = os.environ.get('TG_BOT_TOKEN', '').strip()
 CHAT_ID = os.environ.get('TG_CHAT_ID', '').strip()
 PORT = int(os.environ.get('PORT', '80'))
 DEMO = os.environ.get('DEMO', '') == '1'
+# Пересылка сообщений из бота Валерию. Выключена по умолчанию: так персональные данные
+# клиентов не передаются сервером в Telegram (иностранный сервис). Включить: BOT_RELAY=1
+RELAY = os.environ.get('BOT_RELAY', '') == '1'
+SITE_URL = os.environ.get('SITE_URL', 'https://setchatkaglaza.site').rstrip('/')
 
 
 def _data_dir():
@@ -83,6 +91,11 @@ def tg(method, **params):
 # связь «сообщение у Валерия → чат клиента», чтобы ответы доходили клиенту
 MAP_FILE = DATA / 'replies.json' if DATA else None
 REPLY_MAP = {}
+if MAP_FILE and MAP_FILE.exists() and not RELAY:
+    try:
+        MAP_FILE.unlink()  # пересылка выключена: старые номера чатов больше не нужны, удаляем
+    except Exception:
+        pass
 if MAP_FILE and MAP_FILE.exists():
     try:
         REPLY_MAP = json.loads(MAP_FILE.read_text())
@@ -116,6 +129,12 @@ WELCOME = ('Здравствуйте! 👋\n\nЭто бот <b>Валерия К
            'Обычно в течение часа.')
 
 
+WELCOME_SAFE = ('Здравствуйте! 👋\n\nЭто бот <b>Валерия Корепина</b> (SetchatkaGlaza): сайты, интернет-магазины и Telegram-боты.\n\n'
+                'Чтобы обсудить проект, оставьте заявку на сайте или напишите Валерию лично. Обычно он отвечает в течение часа.')
+SAFE_KB = {'inline_keyboard': [[{'text': '📝 Оставить заявку на сайте', 'url': f'{SITE_URL}/#contact'}],
+                               [{'text': '✈️ Написать Валерию', 'url': 'https://t.me/Setchatka_Glaza'}]]}
+
+
 def handle_update(up):
     m = up.get('message')
     if not m or 'chat' not in m:
@@ -137,10 +156,13 @@ def handle_update(up):
                text='✅ Отправил клиенту' if ok else '⚠️ Не получилось отправить: клиент мог остановить бота')
         elif text.startswith('/start'):
             tg('sendMessage', chat_id=chat, parse_mode='HTML',
-               text='Бот работает ✅\nСюда приходят заявки с сайта и сообщения клиентов.\n'
-                    'Чтобы ответить клиенту, ответьте на его сообщение (свайп влево или «Ответить»).')
+               text='Бот работает ✅\nСюда приходят уведомления о заявках с сайта (без личных данных).\n'
+                    'Нажмите «Открыть заявку», чтобы увидеть имя и контакт.')
         return
 
+    if not RELAY:
+        tg('sendMessage', chat_id=chat, text=WELCOME_SAFE, parse_mode='HTML', reply_markup=SAFE_KB)
+        return
     if text.startswith('/start'):
         tg('sendMessage', chat_id=chat, text=WELCOME, parse_mode='HTML')
         return
@@ -181,43 +203,125 @@ RATE = {}
 FIELDS = {'name': 80, 'contact': 120, 'type': 60, 'budget': 40, 'about': 2000, 'page': 200}
 
 
-def lead_text(d):
-    e = lambda k: html.escape(d.get(k, ''))
-    rows = ['🔥 <b>Новая заявка с сайта</b>', '']
-    if d.get('name'):
-        rows.append(f'👤 <b>Имя:</b> {e("name")}')
-    rows.append(f'📞 <b>Связь:</b> {e("contact")}')
-    if d.get('type'):
-        rows.append(f'🧩 <b>Что нужно:</b> {e("type")}')
-    if d.get('budget'):
-        rows.append(f'💰 <b>Бюджет:</b> {e("budget")}')
-    if d.get('about'):
-        rows += ['', f'📝 {e("about")}']
-    rows += ['', f'<i>{msk("%d.%m.%Y %H:%M")} (МСК)</i>']
+def lead_notice(d):
+    """Сообщение в Telegram без персональных данных: только номер и время."""
+    rows = [f'🔥 <b>Новая заявка №{d["n"]} с сайта</b>', '',
+             f'<i>{msk("%d.%m.%Y %H:%M")} (МСК)</i>',
+             '<i>Имя и контакты открываются по кнопке ниже: они хранятся на сервере в России.</i>']
     return '\n'.join(rows)
 
 
-def contact_button(c):
+def contact_links(c):
+    """Кнопки для страницы заявки: Telegram / WhatsApp / звонок / почта."""
     c = c.strip()
     m = re.fullmatch(r'(?:https?://)?(?:t\.me/|@)([A-Za-z0-9_]{4,32})', c)
     if m:
-        return {'inline_keyboard': [[{'text': '✈️ Написать в Telegram', 'url': f'https://t.me/{m.group(1)}'}]]}
+        return [('✈️ Написать в Telegram', f'https://t.me/{m.group(1)}')]
+    if re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', c):
+        return [('✉️ Написать на почту', f'mailto:{c}')]
     digits = re.sub(r'\D', '', c)
-    if 10 <= len(digits) <= 12:
+    if 10 <= len(digits) <= 15:
         if len(digits) == 11 and digits[0] == '8':
             digits = '7' + digits[1:]
-        return {'inline_keyboard': [[{'text': '💬 Открыть в WhatsApp', 'url': f'https://wa.me/{digits}'}]]}
-    return None
+        elif len(digits) == 10 and digits[0] == '9':
+            digits = '7' + digits
+        return [('📞 Позвонить', f'tel:+{digits}'), ('💬 WhatsApp', f'https://wa.me/{digits}'),
+                ('✈️ Telegram по номеру', f'https://t.me/+{digits}')]
+    return []
+
+
+def read_leads():
+    if not DATA or not (DATA / 'leads.jsonl').is_file():
+        return []
+    out = []
+    with open(DATA / 'leads.jsonl', encoding='utf-8') as f:
+        for line in f:
+            try:
+                out.append(json.loads(line))
+            except Exception:
+                pass
+    return out
+
+
+KEEP_DAYS = 365  # срок хранения заявок, как в политике конфиденциальности
+
+
+def purge_old():
+    """Удаляет заявки старше KEEP_DAYS дней."""
+    if not DATA or not (DATA / 'leads.jsonl').is_file():
+        return
+    edge = msk_days_ago(KEEP_DAYS)
+    with LOCK:
+        leads = read_leads()
+        keep = [x for x in leads if x.get('at', '9') >= edge]
+        if len(keep) != len(leads):
+            tmp = DATA / 'leads.jsonl.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                for x in keep:
+                    f.write(json.dumps(x, ensure_ascii=False) + '\n')
+            tmp.replace(DATA / 'leads.jsonl')
+            log('удалено старых заявок:', len(leads) - len(keep))
+
+
+def msk_days_ago(days):
+    return time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(time.time() + 3 * 3600 - days * 86400))
 
 
 def save_lead(d):
+    """Записывает заявку на сервер (Amvera, Россия). Возвращает True, если записано."""
     if not DATA:
-        return
+        return False
     try:
-        with LOCK, open(DATA / 'leads.jsonl', 'a', encoding='utf-8') as f:
-            f.write(json.dumps(d, ensure_ascii=False) + '\n')
+        with LOCK:
+            leads = read_leads()
+            d['n'] = max([int(x.get('n') or 0) for x in leads] + [len(leads)]) + 1
+            with open(DATA / 'leads.jsonl', 'a', encoding='utf-8') as f:
+                f.write(json.dumps(d, ensure_ascii=False) + '\n')
+        return True
     except Exception as e:
         log('save error', e)
+        return False
+
+
+def delete_lead(key):
+    with LOCK:
+        leads = read_leads()
+        keep = [x for x in leads if x.get('key') != key]
+        if len(keep) == len(leads):
+            return False
+        tmp = DATA / 'leads.jsonl.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            for x in keep:
+                f.write(json.dumps(x, ensure_ascii=False) + '\n')
+        tmp.replace(DATA / 'leads.jsonl')
+        return True
+
+
+PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>{title}</title><style>
+body{{margin:0;background:#07060d;color:#e9e6f5;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
+main{{max-width:560px;margin:0 auto;padding:28px 18px 60px}}h1{{font-size:24px;margin:0 0 4px}}
+.d{{color:#8d86a5;font-size:14px;margin-bottom:22px}}.c{{background:#12101f;border:1px solid #262338;border-radius:16px;padding:6px 18px;margin-bottom:18px}}
+.r{{padding:12px 0;border-bottom:1px solid #1f1c30}}.r:last-child{{border:0}}.k{{color:#8d86a5;font-size:13px}}.v{{font-size:17px;white-space:pre-wrap;word-break:break-word}}
+.b{{display:block;text-align:center;padding:14px;border-radius:12px;background:#8b5cf6;color:#fff;text-decoration:none;font-weight:700;margin:10px 0}}
+.b.s{{background:#1d1a2e}}button.del{{width:100%;margin-top:26px;padding:12px;border-radius:12px;border:1px solid #4c1d2b;background:none;color:#fb7185;font:inherit;cursor:pointer}}
+</style></head><body><main>{body}</main></body></html>"""
+
+
+def lead_page(d):
+    e = lambda k: html.escape(str(d.get(k, '')))
+    rows = []
+    for k, label in (('name', 'Имя'), ('contact', 'Связь'), ('type', 'Что нужно'), ('budget', 'Бюджет'), ('about', 'О задаче')):
+        if d.get(k):
+            rows.append(f'<div class="r"><div class="k">{label}</div><div class="v">{e(k)}</div></div>')
+    btns = ''.join(f'<a class="b{" s" if i else ""}" href="{html.escape(u)}" target="_blank" rel="noopener noreferrer">{t}</a>'
+                   for i, (t, u) in enumerate(contact_links(d.get('contact', ''))))
+    body = (f'<h1>Заявка №{e("n")}</h1><div class="d">{e("at")} (МСК)</div>'
+            f'<div class="c">{"".join(rows)}</div>{btns}'
+            f'<form method="post" action="/l/{e("key")}/del" onsubmit="return confirm(\'Удалить заявку навсегда?\')">'
+            '<button class="del" type="submit">🗑 Удалить заявку</button></form>')
+    return PAGE.format(title=f'Заявка №{e("n")}', body=body)
 
 
 def valid_contact(v):
@@ -257,19 +361,21 @@ def process_lead(raw, ip):
     if len(hits) >= 5:
         return 429, {'ok': False, 'error': 'rate'}
     RATE[ip] = hits + [now]
-    clean['ip'] = ip
     clean['at'] = msk('%Y-%m-%d %H:%M:%S')
-    save_lead(clean)
+    clean['key'] = secrets.token_urlsafe(18)
+    purge_old()
+    saved = save_lead(clean)
     if DEMO and not TOKEN:
         log('DEMO lead:', json.dumps(clean, ensure_ascii=False))
         return 200, {'ok': True, 'demo': True}
     if not (TOKEN and CHAT_ID):
         return 503, {'ok': False, 'error': 'not_configured'}
-    params = dict(chat_id=CHAT_ID, text=lead_text(clean), parse_mode='HTML', disable_web_page_preview=True)
-    kb = contact_button(clean['contact'])
-    if kb:
-        params['reply_markup'] = kb
-    sent = tg('sendMessage', **params)
+    if not saved:
+        # без записи в российскую базу заявку не принимаем и в Telegram ничего не шлём
+        return 503, {'ok': False, 'error': 'storage'}
+    kb = {'inline_keyboard': [[{'text': '📂 Открыть заявку', 'url': f'{SITE_URL}/l/{clean["key"]}'}]]}
+    sent = tg('sendMessage', chat_id=CHAT_ID, text=lead_notice(clean), parse_mode='HTML',
+              disable_web_page_preview=True, reply_markup=kb)
     if not sent:
         return 502, {'ok': False, 'error': 'telegram'}
     return 200, {'ok': True}
@@ -308,7 +414,23 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def send_html(self, code, text):
+        b = text.encode()
+        self.send_response(code)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(b)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Robots-Tag', 'noindex, nofollow')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.end_headers()
+        self.wfile.write(b)
+
     def do_POST(self):
+        m = re.fullmatch(r'/l/([A-Za-z0-9_-]{20,40})/del', self.path.split('?')[0])
+        if m:
+            ok = DATA is not None and delete_lead(m.group(1))
+            msg = '<h1>Заявка удалена</h1><div class="d">Данные стёрты с сервера.</div>' if ok else '<h1>Заявка не найдена</h1>'
+            return self.send_html(200 if ok else 404, PAGE.format(title='Заявка', body=msg))
         if self.path.split('?')[0] != '/api/lead':
             return self.send_json(404, {'ok': False})
         n = int(self.headers.get('Content-Length') or 0)
@@ -322,6 +444,12 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self, head=False):
         path = urllib.parse.unquote(self.path.split('?')[0].split('#')[0])
+        m = re.fullmatch(r'/l/([A-Za-z0-9_-]{20,40})', path)
+        if m:
+            d = next((x for x in read_leads() if x.get('key') == m.group(1)), None)
+            if not d:
+                return self.send_html(404, PAGE.format(title='Заявка', body='<h1>Заявка не найдена</h1><div class="d">Возможно, она уже удалена.</div>'))
+            return self.send_html(200, lead_page(d))
         if path == '/api/health':
             return self.send_json(200, {'ok': True, 'bot': bool(TOKEN), 'chat': bool(CHAT_ID), 'demo': DEMO})
         if path.endswith('/'):
