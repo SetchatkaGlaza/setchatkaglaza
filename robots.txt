@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://setchatkaglaza.github.io/sitemap.xml
+
+Sitemap: https://setchatkaglaza.site/sitemap.xml

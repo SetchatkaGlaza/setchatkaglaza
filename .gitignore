@@ -1,7 +1,7 @@
 node_modules/
+__pycache__/
 .DS_Store
 Thumbs.db
 *.log
 _site/
-shots-new/
-new-portfolio-shots.zip
+.env

@@ -21,7 +21,8 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html 404.html css js assets robots.txt sitemap.xml site.webmanifest .nojekyll _site/
+          cp -r index.html privacy.html css js assets robots.txt sitemap.xml site.webmanifest _site/
+          touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
