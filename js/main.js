@@ -213,6 +213,20 @@
 
   /* ---------- фильтр авторских работ ---------- */
   const fbtns = $$('.fbtn'), cards = $$('.lcard');
+  /* на телефоне сначала показываем 4 работы, остальные по кнопке */
+  const more = $('.lab-more'), moreBtn = $('[data-more]');
+  let clip = matchMedia('(max-width: 640px)').matches;
+  const applyClip = () => {
+    let n = 0, hid = 0;
+    cards.forEach(c => { const over = clip && !c.classList.contains('hide') && ++n > 4; c.classList.toggle('xh', over); if (over) hid++; });
+    if (more) { more.hidden = !hid; if (moreBtn) { const m10 = hid % 10, m100 = hid % 100; const w = m10 === 1 && m100 !== 11 ? 'работу' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'работы' : 'работ'; moreBtn.textContent = 'Показать ещё ' + hid + ' ' + w; } }
+  };
+  if (moreBtn) moreBtn.addEventListener('click', () => {
+    clip = false;
+    cards.forEach(c => { if (c.classList.contains('xh')) { c.classList.remove('xh', 'in'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in'))); } });
+    applyClip();
+  });
+  applyClip();
   fbtns.forEach(b => b.addEventListener('click', () => {
     const f = b.dataset.f;
     fbtns.forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -222,6 +236,7 @@
       c.classList.toggle('hide', !show);
       if (show) { c.classList.remove('in'); c.style.setProperty('--d', n++ % 3); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in'))); }
     });
+    applyClip();
   }));
 
   /* ---------- окно проекта ---------- */
@@ -296,6 +311,7 @@
   };
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     if (b.dataset.tel && !fine) { location.href = 'tel:' + b.dataset.tel; return; }
+    if (!fine && b.dataset.copy.includes('@')) { location.href = 'mailto:' + b.dataset.copy; return; }
     if (await copy(b.dataset.copy)) say('Скопировано: ' + b.dataset.copy); else say(b.dataset.copy);
   }));
 
