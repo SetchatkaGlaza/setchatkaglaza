@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /l/
+Disallow: /leads
 
 Sitemap: https://setchatkaglaza.site/sitemap.xml

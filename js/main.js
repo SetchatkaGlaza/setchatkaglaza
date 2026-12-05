@@ -324,29 +324,28 @@
     $$('[data-pick]').forEach(a => a.addEventListener('click', () => {
       const r = form.querySelector(`input[name="type"][value="${a.dataset.pick}"]`); if (r) { r.checked = true; render(); }
     }));
-    $('[data-send="tg"]').addEventListener('click', async () => {
-      const ok = await copy(buildMsg());
-      say(ok ? 'Текст заявки скопирован. Вставьте его в чат Telegram' : 'Откройте чат и напишите мне');
-      setTimeout(() => window.open('https://t.me/Setchatka_Glaza', '_blank', 'noopener'), 700);
-    });
     $('[data-send="mail"]').addEventListener('click', () => {
       const f = new FormData(form);
       const subj = 'Заявка с сайта' + (f.get('type') ? ': ' + f.get('type') : '');
       location.href = `mailto:korepin.eil@yandex.ru?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(buildMsg())}`;
     });
 
-    /* отправка заявки на сервер → Telegram */
+    /* форма закрыта, пока не открыт приём заявок (LEADS_OPEN на сервере) */
+    const closeForm = () => {
+      $$('.fld, .agree, .btn-send, .brief-main > p:not(.form-closed)', form).forEach(el => { el.hidden = true; el.style.display = 'none'; });
+      const fc = $('.form-closed', form); if (fc) fc.hidden = false;
+    };
+    fetch('api/health', { cache: 'no-store' }).then(r => r.json()).then(h => { if (h && h.form === false) closeForm(); }).catch(() => {});
+
+    /* отправка заявки на сервер (хранится в России, в Telegram только уведомление без данных) */
     const t0 = Date.now();
     const cIn = form.elements.contact, agree = form.elements.agree, agL = agree.closest('.agree');
     const main = $('.brief-main', form), okBox = $('.brief-ok', form), fail = $('.brief-fail', form), chatSt = $('#chat-st');
     const cErr = $('#c-err');
     const checkC = raw => {
       const v = raw.trim();
-      if (!v) return 'Напишите телефон, ник Telegram с @ или почту, чтобы я мог ответить';
-      if (/^(@|(https?:\/\/)?t\.me\/)/i.test(v)) {
-        const u = v.replace(/^(@|(https?:\/\/)?t\.me\/)/i, '');
-        return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(u) ? '' : 'Ник в Telegram: латиница, цифры и _, от 5 символов. Например, @ivan_petrov';
-      }
+      if (!v) return 'Напишите телефон или почту, чтобы я мог ответить';
+      if (/^(@|(https?:\/\/)?t\.me\/)/i.test(v)) return 'Укажите, пожалуйста, телефон или почту';
       if (v.includes('@')) return /^[^\s@]+@[^\s@]+\.[A-Za-zА-Яа-я]{2,}$/.test(v) ? '' : 'Проверьте почту: похоже на опечатку';
       if (/^[\d\s()+\-.]+$/.test(v)) {
         const d = v.replace(/\D/g, '');
@@ -355,8 +354,7 @@
         if (!(ru || intl) || /^(\d)\1+$/.test(d.slice(1)) || /0123456789|1234567890/.test(d)) return 'Проверьте номер. Например, +7 900 123-45-67';
         return '';
       }
-      if (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)) return 'Если это ник в Telegram, добавьте @ в начале: @' + v;
-      return 'Напишите телефон, ник Telegram с @ или почту, чтобы я мог ответить';
+      return 'Напишите телефон или почту, чтобы я мог ответить';
     };
     const validC = v => !checkC(v);
     cIn.addEventListener('input', () => { if (validC(cIn.value)) cIn.classList.remove('bad'); else if (cIn.classList.contains('bad')) cErr.textContent = checkC(cIn.value); });
@@ -386,7 +384,7 @@
       form.classList.add('busy'); fail.hidden = true;
       const f = new FormData(form), g = k => (f.get(k) || '').toString().trim();
       const body = { name: g('name'), contact: g('contact'), type: g('type'), budget: g('budget'), about: g('about'),
-        website: g('website'), t: (Date.now() - t0) / 1000, page: location.pathname };
+        website: g('website'), agree: agree.checked, t: (Date.now() - t0) / 1000, page: location.pathname };
       let ok = false;
       try {
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
@@ -395,7 +393,8 @@
         const j = await r.json().catch(() => ({}));
         ok = r.ok && j.ok;
         if (r.status === 429) say('Слишком много заявок подряд. Попробуйте чуть позже');
-        if (r.status === 422) { cErr.textContent = 'Проверьте контакт: телефон, ник Telegram с @ или почта'; cIn.classList.add('bad'); cIn.focus(); form.classList.remove('busy'); return; }
+        if (r.status === 503 && j.error === 'closed') { closeForm(); form.classList.remove('busy'); return; }
+        if (r.status === 422) { cErr.textContent = 'Проверьте контакт: телефон или почта'; cIn.classList.add('bad'); cIn.focus(); form.classList.remove('busy'); return; }
       } catch (err) { ok = false; }
       form.classList.remove('busy');
       if (ok) {
