@@ -396,8 +396,10 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0}
 .chat-f{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#17212b;font-size:14px;color:#6c7883}
 .chat-f span{flex:1}
 .chat-f .ic{font-size:22px;color:#6ab3f3}
-.ctiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:24px}
-.ctiles>.ct{grid-column:span 2}.ctiles>.ct:nth-child(n+4){grid-column:span 3}
+.ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.ctiles.ct-pub{grid-template-columns:repeat(3,1fr)}
+.ct-h{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:34px 0 0;text-align:center}
+.c-head+.ct-h{margin-top:0}
 .ct{--tc:#8b5cf6;position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;background:rgba(17,15,30,.97);border:1px solid var(--line);overflow:hidden;isolation:isolate;transition:transform .45s var(--ease),border-color .4s;text-align:left}
 .ct::before{content:"";position:absolute;width:220px;height:220px;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 45%,transparent),transparent);opacity:0;transition:opacity .4s;z-index:-1}
 .ct:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--tc) 50%,transparent)}
@@ -451,9 +453,8 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0}
   .chat{min-height:420px}
   .m-gal{grid-template-columns:1fr 160px}
   .m-stats{grid-template-columns:1fr 1fr}
-  .ctiles{grid-template-columns:1fr 1fr}
-  .ctiles>.ct,.ctiles>.ct:nth-child(n+4){grid-column:auto}
-  .ctiles>.ct:last-child{grid-column:1/-1}
+  .ctiles,.ctiles.ct-pub{grid-template-columns:1fr 1fr}
+  .ctiles.ct-pub>.ct:last-child{grid-column:1/-1}
   .sbg-about{bottom:auto;height:min(130vw,900px);--bp:50% 40%}
   .sbg-about::after{background:linear-gradient(180deg,var(--bg) 0%,rgba(7,6,13,.35) 18%,rgba(7,6,13,.7) 60%,var(--bg) 100%)}
   .sbg-prices,.sbg-contact{bottom:auto;height:min(150vw,1100px)}
@@ -498,7 +499,8 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0}
   .send .btn{min-width:0;flex:1 1 100%}
 }
 @media (max-width:420px){
-  .ctiles{grid-template-columns:1fr;gap:10px}
+  .ctiles,.ctiles.ct-pub{grid-template-columns:1fr;gap:10px}
+  .ctiles.ct-pub>.ct:last-child{grid-column:auto}
   .ct{flex-direction:row;align-items:center;padding:14px 44px 14px 14px;gap:14px;border-radius:16px}
   .ct-i{flex:none;width:44px;height:44px}
   .logo .lg-word{width:104px}

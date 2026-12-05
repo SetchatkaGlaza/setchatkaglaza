@@ -133,9 +133,10 @@ WELCOME = ('Здравствуйте! 👋\n\nЭто бот <b>Валерия К
 
 
 WELCOME_SAFE = ('Здравствуйте! 👋\n\nЭто бот <b>Валерия Корепина</b> (SetchatkaGlaza): сайты, интернет-магазины и Telegram-боты.\n\n'
-                'Чтобы обсудить проект, позвоните +7 951 741-46-22, напишите на korepin.eil@yandex.ru или ВКонтакте. Обычно Валерий отвечает в течение часа.')
-SAFE_KB = {'inline_keyboard': [[{'text': '📇 Все контакты на сайте', 'url': f'{SITE_URL}/#contact'}],
-                               [{'text': '💬 Написать ВКонтакте', 'url': 'https://vk.ru/SetchatkaGlazaStudio'}]]}
+                'Чтобы обсудить проект, напишите Валерию лично в Telegram или ВКонтакте, позвоните +7 951 741-46-22 или напишите на korepin.eil@yandex.ru. Обычно он отвечает в течение часа.')
+SAFE_KB = {'inline_keyboard': [[{'text': '✈️ Написать Валерию', 'url': 'https://t.me/setchatka_glaza'}],
+                               [{'text': '💬 ВКонтакте', 'url': 'https://vk.ru/setchatka_glaza'}],
+                               [{'text': '📇 Все контакты на сайте', 'url': f'{SITE_URL}/#contact'}]]}
 
 
 def handle_update(up):
