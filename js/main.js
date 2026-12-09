@@ -254,7 +254,8 @@
     const note = p.note ? `<div class="m-note"><svg class="ic"><use href="#i-info"/></svg><span>${esc(p.note)}</span></div>` : '';
     const acts = [
       p.demo ? `<a class="btn btn-p" href="${p.demo}" target="_blank" rel="noopener">Открыть сайт <svg class="ic"><use href="#i-ext"/></svg></a>` : '',
-      `<a class="btn btn-g" href="#contact" data-close>Хочу похожий сайт</a>`
+      p.repo ? `<a class="btn btn-p" href="${p.repo}" target="_blank" rel="noopener">Код на GitHub <svg class="ic"><use href="#i-ext"/></svg></a>` : '',
+      `<a class="btn btn-g" href="#contact" data-close>${p.kind === 'site' ? 'Хочу похожий сайт' : 'Хочу похожий проект'}</a>`
     ].join('');
     const url = p.demo ? p.demo.replace(/^https?:\/\//, '').replace(/\/$/, '') : (p.title || '');
     const kind = p.badge || (p.kind === 'site' ? 'Авторская работа · сайт' : 'Авторская работа');

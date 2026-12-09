@@ -286,9 +286,9 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0;overflow-x:clip}
 .m-tabs button.on{background:#fff;color:#000;border-color:#fff}
 .m-mob{border-radius:26px;padding:6px;background:#000;border:1px solid var(--line2);align-self:start}
 .m-mob .m-scroll{height:min(62vh,440px);border-radius:20px}
-.m-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.m-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
 .m-stats div{padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.m-stats b{display:block;font:700 16px/1.2 var(--fd);margin-bottom:4px}
+.m-stats b{display:block;font:700 16px/1.2 var(--fd);margin-bottom:4px;overflow-wrap:break-word}
 .m-stats span{font-size:12.5px;color:var(--mu);line-height:1.35;display:block}
 .m-list{--cc:var(--mc,#8b5cf6)}
 .m-note{display:flex;gap:12px;padding:16px 18px;border-radius:12px;background:rgba(255,212,121,.07);border:1px solid rgba(255,212,121,.2);color:#e9dcb8;font-size:14.5px;margin-bottom:22px}
@@ -453,7 +453,7 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0;overflow-x:clip}
   .sec-head{grid-template-columns:1fr;gap:10px}
   .chat{min-height:420px}
   .m-gal{grid-template-columns:1fr 160px}
-  .m-stats{grid-template-columns:1fr 1fr}
+  .m-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ctiles,.ctiles.ct-pub{grid-template-columns:1fr 1fr}
   .ctiles.ct-pub>.ct:last-child{grid-column:1/-1}
   .sbg-about{bottom:auto;height:min(130vw,900px);--bp:50% 40%}
@@ -617,7 +617,7 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0;overflow-x:clip}
   .c-head{margin-bottom:34px}
   .ct-h{margin-top:26px}
   .hero-stats{margin-top:30px}
-  .filters{flex-wrap:nowrap;gap:6px;margin-bottom:22px}
+  .filters{flex-wrap:wrap;gap:6px;margin-bottom:22px}
   .fbtn{padding:9px 12px;font-size:13.5px;white-space:nowrap}
   .fbtn sup{margin-left:2px}
   .price-g{gap:16px}
@@ -644,3 +644,5 @@ section{position:relative;padding:clamp(70px,8.5vw,120px) 0;overflow-x:clip}
   .case-btns .btn{flex:1 1 100%}
   .hero h1{font-size:29px}
 }
+@media (max-width:400px){.m-stats div{padding:12px}.m-stats b{font-size:14px}}
+@media (max-width:360px){.m-stats div{padding:10px}.m-stats b{font-size:13px}}
